@@ -4,9 +4,9 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 
 enum AmbaArmor {
-  standard('amba-standard-approved-face.png'),
-  redHelmet('amba-red-helmet-approved-face.png'),
-  greenHeavy('amba-green-heavy-approved-face.png');
+  standard('standard/walk.png'),
+  redHelmet('red_helmet/walk.png'),
+  greenHeavy('green_heavy/walk.png');
 
   const AmbaArmor(this.spriteSheet);
 

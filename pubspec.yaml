@@ -62,13 +62,13 @@ flutter:
 
   assets:
     - assets/audio/
-    - assets/images/characters/amba/amba-standard-approved-face.png
-    - assets/images/characters/amba/amba-red-helmet-approved-face.png
-    - assets/images/characters/amba/amba-green-heavy-approved-face.png
-    - assets/images/characters/si_imut/si-imut-idle-hd.png
-    - assets/images/characters/mas_fuad/mas-fuad-guard-hd.png
-    - assets/images/characters/mas_faiz/mas-faiz-shoot-hd.png
-    - assets/images/characters/pak_vinsen/pak-vinsen-run-left.png
+    - assets/images/characters/amba/standard/walk.png
+    - assets/images/characters/amba/red_helmet/walk.png
+    - assets/images/characters/amba/green_heavy/walk.png
+    - assets/images/characters/si_imut/idle.png
+    - assets/images/characters/mas_fuad/guard.png
+    - assets/images/characters/mas_faiz/shoot.png
+    - assets/images/characters/pak_vinsen/run.png
   fonts:
     - family: Silkscreen
       fonts:

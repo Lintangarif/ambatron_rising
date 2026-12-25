@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../widgets/menu_style.dart';
+import '../../characters/character_sprite.dart';
+import '../../characters/roster.dart';
+import 'menu_palette.dart';
+import 'outpost_sky.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});

@@ -3,7 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../widgets/menu_style.dart';
+import '../../characters/character_sprite.dart';
+import '../../characters/roster.dart';
+import 'menu_palette.dart';
+import 'outpost_sky.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

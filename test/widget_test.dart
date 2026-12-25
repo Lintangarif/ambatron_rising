@@ -1,7 +1,7 @@
 import 'package:ambatron_rising/core/enums.dart';
 import 'package:ambatron_rising/main.dart';
-import 'package:ambatron_rising/screens/main_menu_screen.dart';
-import 'package:ambatron_rising/screens/splash_screen.dart';
+import 'package:ambatron_rising/features/menu/main_menu_screen.dart';
+import 'package:ambatron_rising/features/menu/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

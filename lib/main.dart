@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'screens/game_screen.dart';
 import 'screens/level_selection_screen.dart';
-import 'screens/main_menu_screen.dart';
+import 'features/menu/main_menu_screen.dart';
 import 'screens/settings_screen.dart';
-import 'screens/splash_screen.dart';
+import 'features/menu/splash_screen.dart';
 
 void main() {
   runApp(
