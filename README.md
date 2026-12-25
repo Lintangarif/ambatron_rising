@@ -13,6 +13,10 @@ Program Studi Informatika, Fakultas Ilmu Komputer, Institut Teknologi Tangerang 
 
 Lihat [AGENTS.md](AGENTS.md) untuk struktur kode dan aset, pembagian tugas Lintang dan Sultan, status tiap sesi, serta alur integrasi Git.
 
+Untuk melanjutkan sebagai Sultan, ikuti [langkah sinkronisasi branch](AGENTS.md#melanjutkan-dari-github) lalu buka [titik mulai Sesi 11](AGENTS.md#titik-mulai-sesi-11). Contoh pesan pertama untuk AI di folder repo:
+
+> Saya Sultan, lanjutkan Sesi 11 di branch `sultan`. Baca AGENTS.md, cek status Git dan sinkronkan dengan main sesuai panduan. Kerjakan langkah pertama saya sampai satu Amba berjalan ke kiri pada satu jalur dengan sprite dan hitbox yang mengikuti. Jalankan tes dan laporkan hasilnya.
+
 ## Menjalankan Proyek
 
 ```bash

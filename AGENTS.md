@@ -54,7 +54,14 @@ Setiap sheet menu berisi empat frame persegi berjajar horizontal. Gunakan sampli
 
 ## Melanjutkan dari GitHub
 
-`main` memuat hasil integrasi tim. Untuk mulai sesi 11 dari branch Sultan yang sudah ada, jalankan dari working tree bersih:
+`main` memuat hasil integrasi tim. Untuk komputer baru, clone repo lalu masuk ke folder aplikasi. Lingkungan yang dipakai untuk memeriksa Sesi 10 adalah Flutter stable 3.47.7, Dart 3.13.5 dan target Chrome. Versi dependensi tim tersimpan di `pubspec.lock`.
+
+```sh
+git clone https://github.com/Lintangarif/ambatron_rising.git
+cd ambatron_rising
+```
+
+Untuk melanjutkan sebagai Sultan, mulai dari working tree bersih dan ambil hasil integrasi terbaru. Pada clone baru, `git switch sultan` otomatis mengikuti `origin/sultan`.
 
 ```sh
 git fetch origin
@@ -63,6 +70,17 @@ git merge origin/main
 ```
 
 Lintang melanjutkan pekerjaan di `lintang`. Untuk sesi berikutnya, push perubahan ke branch masing-masing lalu buka pull request ke `main` agar rekan dapat meninjau integrasi.
+
+## Titik mulai Sesi 11
+
+Di akhir Sesi 10, `/menu` → **Mulai** → `/levels` berhenti pada tulisan **Level Selection**. Rute `/game` sudah membuat satu `AmbatronGame` di `GameScreen.initState`. Metode `AmbatronGame.onLoad` belum menambahkan komponen dan kelima overlay masih mengembalikan `SizedBox.shrink()`. Ketujuh kartu menu berfungsi sebagai galeri. Pemilihan unit saat bertarung memakai `selectedUnitProvider`.
+
+| Siapa | Mulai di sini | Cara mengecek hasil pertama |
+| --- | --- | --- |
+| Lintang | Sambungkan pilihan level di `lib/screens/level_selection_screen.dart` ke `/game`. Isi `lib/game/components/arena_grid_component.dart` dan pasang grid di `AmbatronGame.onLoad`. Untuk penempatan pembela, gunakan `UnitType.cost` dan `EnergyNotifier.spendEnergy` yang sudah ada. | Dari menu, pilih level dan masuk ke arena 5 × 9. Setelah kartu unit tersambung, pasang satu pembela di petak kosong. Coba lagi di petak yang sama dan pastikan energi hanya terpotong sekali. |
+| Sultan | Mulai dari `lib/game/components/enemy_component.dart`. `AmbaDroidComponent` dan `PakVinsenComponent` sudah memiliki statistik serta mewarisi hitbox. Pasang visual `AmbaWalkComponent` pada Amba dan gerakkan komponen induknya. Lanjutkan di `wave_spawner_component.dart` untuk spawn per jalur dan hubungkan hitungan gelombang ke `waveProvider`. | Uji satu Amba di satu jalur Flame. Setelah waktu permainan maju, koordinat x mengecil, y tetap, serta sprite dan hitbox mengikuti posisi induk. Pengujian komponen ini bisa dilakukan sebelum layar level milik Lintang selesai. |
+
+Saat menyatukan pekerjaan, gunakan ukuran arena dan posisi pusat jalur dari grid yang sama untuk penempatan, spawn dan proyektil. Sepakati siapa yang memasang grid dan spawner di `lib/game/ambatron_game.dart`. Konstanta jumlah jalur, kolom, gelombang, energi awal dan biaya unit tersedia di `lib/core/constants.dart`.
 
 ## Pemeriksaan sebelum integrasi
 
