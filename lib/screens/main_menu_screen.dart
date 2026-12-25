@@ -2,487 +2,356 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/enums.dart';
 import '../widgets/menu_style.dart';
 
-class MainMenuScreen extends StatelessWidget {
+class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
+  @override
+  State<MainMenuScreen> createState() => _MainMenuScreenState();
+}
 
-  Future<void> _confirmExit(BuildContext context) async {
-    final canExit = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-    final confirmed = await showDialog<bool>(
+class _MainMenuScreenState extends State<MainMenuScreen> {
+  int selected = 3;
+  final stageKey = GlobalKey();
+
+  Future<void> exitMenu() async {
+    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final exit = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF211B16),
-        title: const Text('Keluar dari permainan?'),
+        backgroundColor: menuPanel,
+        shape: const RoundedRectangleBorder(),
+        title: const Text(
+          'Keluar dari permainan?',
+          style: TextStyle(color: menuInk),
+        ),
         content: Text(
-          canExit
+          android
               ? 'Permainan akan ditutup.'
               : 'Tutup tab browser untuk keluar dari permainan.',
+          style: const TextStyle(color: menuMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            style: TextButton.styleFrom(foregroundColor: menuAmber),
-            child: Text(canExit ? 'Batal' : 'Kembali'),
-          ),
-          if (canExit)
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: menuAmber,
-                foregroundColor: menuBackground,
-              ),
-              child: const Text('Keluar'),
-            ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      await SystemNavigator.pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final darkTheme = ThemeData(
-      brightness: Brightness.dark,
-      colorSchemeSeed: menuAmber,
-      scaffoldBackgroundColor: menuBackground,
-    );
-
-    return Theme(
-      data: darkTheme,
-      child: Builder(
-        builder: (context) => Scaffold(
-          body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, viewport) {
-                final desktop = viewport.maxWidth >= 760;
-                return SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: desktop ? 36 : 16),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1160),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _MenuHeader(desktop: desktop),
-                          const SizedBox(height: 20),
-                          _MenuHero(
-                            desktop: desktop,
-                            onStart: () =>
-                                Navigator.pushNamed(context, '/levels'),
-                            onSettings: () =>
-                                Navigator.pushNamed(context, '/settings'),
-                            onExit: () => _confirmExit(context),
-                          ),
-                          const SizedBox(height: 26),
-                          const _CharacterRoster(),
-                          const SizedBox(height: 24),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MenuHeader extends StatelessWidget {
-  const _MenuHeader({required this.desktop});
-
-  final bool desktop;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: menuBorder)),
-      ),
-      child: Row(
-        children: [
-          const AmbatronMark(size: 34),
-          const SizedBox(width: 11),
-          const Expanded(
             child: Text(
-              'AMBATRON RISING',
-              style: TextStyle(
-                color: menuInk,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-                letterSpacing: 1.5,
-              ),
+              android ? 'Batal' : 'Kembali',
+              style: const TextStyle(color: menuAmber),
             ),
           ),
-          if (desktop)
-            const Text(
-              'PEMAIN TUNGGAL  /  LURING',
-              style: TextStyle(
-                color: menuMuted,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.7,
-              ),
+          if (android)
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Keluar', style: TextStyle(color: menuAmber)),
             ),
         ],
       ),
     );
+    if (exit == true && mounted) await SystemNavigator.pop();
   }
-}
-
-class _MenuHero extends StatelessWidget {
-  const _MenuHero({
-    required this.desktop,
-    required this.onStart,
-    required this.onSettings,
-    required this.onExit,
-  });
-
-  final bool desktop;
-  final VoidCallback onStart;
-  final VoidCallback onSettings;
-  final VoidCallback onExit;
 
   @override
   Widget build(BuildContext context) {
-    final compact = !desktop;
-    final displayStyle = TextStyle(
-      color: menuInk,
-      fontSize: compact ? 37 : 58,
-      fontWeight: FontWeight.w900,
-      height: 0.97,
-      letterSpacing: compact ? -1.1 : -2.3,
-    );
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            left: desktop ? 335 : 0,
-            bottom: compact ? 108 : 0,
-            child: MenuBackdrop(
-              alignment: compact
-                  ? const Alignment(0.37, -1)
-                  : Alignment.topCenter,
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: desktop
-                      ? Alignment.centerLeft
-                      : Alignment.bottomCenter,
-                  end: desktop ? Alignment.centerRight : Alignment.topCenter,
-                  stops: desktop
-                      ? const [0, 0.31, 0.55, 1]
-                      : const [0, 0.43, 0.73, 1],
-                  colors: desktop
-                      ? const [
-                          Color(0xFF19140F),
-                          Color(0xFF19140F),
-                          Color(0x7619140F),
-                          Color(0x0619140F),
-                        ]
-                      : const [
-                          Color(0xFF19140F),
-                          Color(0xFF19140F),
-                          Color(0x6819140F),
-                          Color(0x0319140F),
-                        ],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: menuBorder),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: desktop
-                ? const EdgeInsets.fromLTRB(36, 31, 24, 32)
-                : const EdgeInsets.fromLTRB(20, 169, 20, 22),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'LANE TOWER DEFENSE',
-                    style: TextStyle(
-                      color: menuAmber,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.4,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Semantics(
-                    header: true,
+    final entry = roster[selected];
+    return Scaffold(
+      backgroundColor: menuBackground,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final wide = bounds.maxWidth >= 800;
+            final narrow = bounds.maxWidth < 560;
+            final actionStyle = TextButton.styleFrom(
+              foregroundColor: menuInk,
+              minimumSize: const Size(48, 48),
+              shape: const RoundedRectangleBorder(),
+            );
+            final controls = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  label: 'Ambatron Rising',
+                  excludeSemantics: true,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
                     child: Text.rich(
                       TextSpan(
                         text: 'AMBATRON\n',
                         children: [
-                          TextSpan(
+                          const TextSpan(
                             text: 'RISING',
-                            style: displayStyle.copyWith(color: menuAmber),
+                            style: TextStyle(color: menuAmber),
                           ),
                         ],
                       ),
-                      style: displayStyle,
-                      semanticsLabel: 'Ambatron Rising',
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Tempatkan unit di lima jalur dan tahan tiga gelombang musuh.',
-                    style: TextStyle(
-                      color: menuMuted,
-                      fontSize: 14,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 23),
-                  LayoutBuilder(
-                    builder: (context, box) => SizedBox(
-                      width: desktop ? 297 : box.maxWidth,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          FilledButton.icon(
-                            onPressed: onStart,
-                            icon: const Icon(
-                              Icons.play_arrow_rounded,
-                              size: 22,
-                            ),
-                            label: const Text('Mulai'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 50),
-                              backgroundColor: menuAmber,
-                              foregroundColor: const Color(0xFF231508),
-                              textStyle: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(7),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              _SecondaryAction(
-                                icon: Icons.settings_outlined,
-                                label: 'Pengaturan',
-                                onPressed: onSettings,
-                              ),
-                              _SecondaryAction(
-                                icon: Icons.logout_rounded,
-                                label: 'Keluar',
-                                onPressed: onExit,
-                              ),
-                            ],
-                          ),
-                        ],
+                      style: TextStyle(
+                        fontFamily: pixel,
+                        fontSize: wide ? 58 : 42,
+                        height: 1.0,
+                        color: menuInk,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SecondaryAction extends StatelessWidget {
-  const _SecondaryAction({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 16),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        foregroundColor: menuInk,
-        backgroundColor: const Color(0xDD241C15),
-        side: const BorderSide(color: Color(0xFF66503A)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-class _CharacterRoster extends StatelessWidget {
-  const _CharacterRoster();
-
-  static final characters = [
-    (
-      name: UnitType.siImut.label,
-      role: 'Pemasok energi',
-      icon: Icons.bolt_rounded,
-      color: Color(0xFFEAC471),
-    ),
-    (
-      name: UnitType.masFuad.label,
-      role: 'Penghadang',
-      icon: Icons.shield_outlined,
-      color: Color(0xFF91B7DF),
-    ),
-    (
-      name: UnitType.masFaiz.label,
-      role: 'Penembak',
-      icon: Icons.my_location,
-      color: Color(0xFF85CBB1),
-    ),
-    (
-      name: EnemyType.ambaDroidV1.label,
-      role: 'Musuh standar',
-      icon: Icons.smart_toy_outlined,
-      color: Color(0xFFE5A183),
-    ),
-    (
-      name: EnemyType.pakVinsen.label,
-      role: 'Musuh cepat',
-      icon: Icons.flash_on_rounded,
-      color: Color(0xFFE59897),
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: const Text(
-            'Pembela dan musuh',
-            style: TextStyle(
-              color: menuInk,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.35,
-            ),
-          ),
-        ),
-        const SizedBox(height: 11),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = switch (constraints.maxWidth) {
-              >= 870 => 5,
-              >= 570 => 3,
-              >= 305 => 2,
-              _ => 1,
-            };
-            const spacing = 10.0;
-            final width =
-                (constraints.maxWidth - spacing * (columns - 1)) / columns;
-            return Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [
-                for (final character in characters)
-                  SizedBox(
-                    width: width,
-                    child: _CharacterCard(
-                      name: character.name,
-                      role: character.role,
-                      icon: character.icon,
-                      accent: character.color,
-                    ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Pertahankan lima jalur dari tiga gelombang musuh.',
+                  style: TextStyle(color: menuMuted, fontSize: 16, height: 1.4),
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: menuAmber,
+                    foregroundColor: menuBackground,
+                    minimumSize: const Size(180, 50),
+                    shape: const RoundedRectangleBorder(),
                   ),
+                  onPressed: () => Navigator.pushNamed(context, '/levels'),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text(
+                    'Mulai',
+                    style: TextStyle(fontFamily: pixel, fontSize: 17),
+                  ),
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      style: actionStyle,
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/settings'),
+                      icon: const Icon(Icons.tune, size: 17),
+                      label: const Text('Pengaturan'),
+                    ),
+                    TextButton.icon(
+                      style: actionStyle,
+                      onPressed: exitMenu,
+                      icon: const Icon(Icons.logout, size: 17),
+                      label: const Text('Keluar'),
+                    ),
+                  ],
+                ),
               ],
+            );
+            final stage = Column(
+              key: stageKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: wide
+                      ? 258
+                      : narrow
+                      ? 172
+                      : 228,
+                  child: CustomPaint(
+                    painter: const OutpostSky(),
+                    child: Align(
+                      alignment: const Alignment(0, .6),
+                      child: CharacterSprite(
+                        entry,
+                        size: wide
+                            ? 245
+                            : narrow
+                            ? 164
+                            : 210,
+                        animate: true,
+                      ),
+                    ),
+                  ),
+                ),
+                ColoredBox(
+                  color: menuPanel,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Wrap(
+                      spacing: 14,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          entry.name,
+                          style: const TextStyle(
+                            color: menuInk,
+                            fontFamily: pixel,
+                            fontSize: 17,
+                          ),
+                        ),
+                        Text(
+                          entry.role,
+                          style: const TextStyle(
+                            color: menuMuted,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: narrow ? 16 : 32,
+                vertical: narrow ? 14 : 26,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Menu utama',
+                        style: TextStyle(
+                          fontFamily: pixel,
+                          color: menuMuted,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const Divider(color: menuBorder, height: 20),
+                      if (wide)
+                        Row(
+                          children: [
+                            Expanded(flex: 4, child: controls),
+                            const SizedBox(width: 30),
+                            Expanded(flex: 5, child: stage),
+                          ],
+                        )
+                      else ...[
+                        controls,
+                        const SizedBox(height: 10),
+                        stage,
+                      ],
+                      const SizedBox(height: 24),
+                      Semantics(
+                        header: true,
+                        child: const Text(
+                          'Pilih karakter',
+                          style: TextStyle(
+                            fontFamily: pixel,
+                            fontSize: 22,
+                            color: menuInk,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          final cols = box.maxWidth >= 1030
+                              ? 7
+                              : box.maxWidth >= 700
+                              ? 4
+                              : box.maxWidth >= 465
+                              ? 3
+                              : 2;
+                          const gap = 8.0;
+                          final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (var i = 0; i < roster.length; i++)
+                                SizedBox(
+                                  width: w,
+                                  child: _CharacterCard(
+                                    entry: roster[i],
+                                    selected: i == selected,
+                                    faction: i < 3 ? 'Pembela' : 'Musuh',
+                                    onTap: () {
+                                      setState(() => selected = i);
+                                      if (!wide &&
+                                          stageKey.currentContext != null) {
+                                        Scrollable.ensureVisible(
+                                          stageKey.currentContext!,
+                                          duration:
+                                              MediaQuery.disableAnimationsOf(
+                                                context,
+                                              )
+                                              ? Duration.zero
+                                              : const Duration(
+                                                  milliseconds: 240,
+                                                ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             );
           },
         ),
-      ],
+      ),
     );
   }
 }
 
 class _CharacterCard extends StatelessWidget {
   const _CharacterCard({
-    required this.name,
-    required this.role,
-    required this.icon,
-    required this.accent,
+    required this.entry,
+    required this.faction,
+    required this.selected,
+    required this.onTap,
   });
-
-  final String name;
-  final String role;
-  final IconData icon;
-  final Color accent;
+  final RosterEntry entry;
+  final String faction;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 104),
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        border: Border.all(color: menuBorder),
-        borderRadius: BorderRadius.circular(8),
-        color: const Color(0xFF191613),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.11),
-                borderRadius: BorderRadius.circular(6),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${entry.name}, $faction',
+      child: Material(
+        color: selected ? const Color(0xff263143) : menuPanel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            color: selected ? menuAmber : menuBorder,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          focusColor: menuAmber.withValues(alpha: .28),
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    faction,
+                    style: const TextStyle(color: menuMuted, fontSize: 12),
+                  ),
+                  Center(child: CharacterSprite(entry, size: 96)),
+                  const SizedBox(height: 6),
+                  Text(
+                    entry.name,
+                    style: const TextStyle(
+                      color: menuInk,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
               ),
-              child: Icon(icon, color: accent, size: 18),
             ),
           ),
-          const SizedBox(height: 7),
-          Text(
-            name,
-            style: const TextStyle(
-              color: menuInk,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(role, style: const TextStyle(color: menuMuted, fontSize: 11)),
-        ],
+        ),
       ),
     );
   }

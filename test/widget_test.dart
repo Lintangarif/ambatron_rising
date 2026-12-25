@@ -28,36 +28,44 @@ void main() {
     expect(find.byType(SplashScreen, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('Menu opens its routes and shows all five character previews', (
-    tester,
-  ) async {
-    await launchApp(tester);
-    await tester.tap(find.text('Lewati'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Menu opens its routes and selects a character from all seven cards',
+    (tester) async {
+      await launchApp(tester);
+      await tester.tap(find.text('Lewati'));
+      await tester.pumpAndSettle();
 
-    for (final unit in UnitType.values) {
-      expect(find.text(unit.label), findsOneWidget);
-    }
-    for (final enemy in EnemyType.values) {
-      expect(find.text(enemy.label), findsOneWidget);
-    }
+      for (final unit in UnitType.values) {
+        expect(find.text(unit.label), findsOneWidget);
+      }
+      for (final enemy in EnemyType.values) {
+        expect(find.text(enemy.label), findsWidgets);
+      }
+      expect(find.text('Amba Helm Merah'), findsOneWidget);
+      final heavy = find.text('Amba Heavy Hijau');
+      await tester.ensureVisible(heavy);
+      await tester.tap(heavy);
+      await tester.pumpAndSettle();
+      expect(find.text('Penyerbu · Armor berat'), findsOneWidget);
+      await tester.ensureVisible(find.text('Mulai'));
 
-    await tester.tap(find.text('Mulai'));
-    await tester.pumpAndSettle();
-    expect(find.text('Level Selection'), findsOneWidget);
-    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Mulai'));
+      await tester.pumpAndSettle();
+      expect(find.text('Level Selection'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pengaturan'));
-    await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
-    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Keluar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Keluar dari permainan?'), findsOneWidget);
-  });
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari permainan?'), findsOneWidget);
+    },
+  );
 
   testWidgets('Menu fits a narrow viewport and scrolls to the roster', (
     tester,

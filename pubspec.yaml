@@ -62,7 +62,17 @@ flutter:
 
   assets:
     - assets/audio/
-    - assets/images/
+    - assets/images/characters/amba/amba-standard-approved-face.png
+    - assets/images/characters/amba/amba-red-helmet-approved-face.png
+    - assets/images/characters/amba/amba-green-heavy-approved-face.png
+    - assets/images/characters/si_imut/si-imut-idle-hd.png
+    - assets/images/characters/mas_fuad/mas-fuad-guard-hd.png
+    - assets/images/characters/mas_faiz/mas-faiz-shoot-hd.png
+    - assets/images/characters/pak_vinsen/pak-vinsen-run-left.png
+  fonts:
+    - family: Silkscreen
+      fonts:
+        - asset: assets/fonts/Silkscreen-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
