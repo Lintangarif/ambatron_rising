@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/menu/menu_palette.dart';
 import '../game/ambatron_game.dart';
+import '../game/components/arena_grid_component.dart';
 import '../core/constants.dart';
 import '../state/energy_provider.dart';
 import '../state/selected_unit_provider.dart';
@@ -44,7 +45,12 @@ class _BattleState extends ConsumerState<_Battle> {
       child: Center(
         child: SingleChildScrollView(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 920),
+            constraints: BoxConstraints(
+              maxWidth: (MediaQuery.sizeOf(context).height * 0.99).clamp(
+                680.0,
+                1040.0,
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
@@ -53,7 +59,9 @@ class _BattleState extends ConsumerState<_Battle> {
                   BattleHudOverlay(game: game),
                   const SizedBox(height: 8),
                   AspectRatio(
-                    aspectRatio: 9 / 5,
+                    aspectRatio:
+                        ArenaGridComponent.widthPx /
+                        ArenaGridComponent.sceneHeight,
                     child: GameWidget<AmbatronGame>(
                       game: game,
                       overlayBuilderMap: {

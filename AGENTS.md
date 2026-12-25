@@ -80,7 +80,7 @@ Pos Merapi adalah arena pertama. Jalankan dari Splash, buka Menu → Mulai → M
 | Modul | Kontrak untuk integrasi |
 | --- | --- |
 | `lib/screens/game_screen.dart` | Scope energi dan pilihan unit baru per sesi. HUD dan kartu berada di luar kanvas. GameWidget tetap menyediakan slot overlay pause, game over dan result untuk Sultan. |
-| `lib/game/components/arena_grid_component.dart` | Dunia 720 × 400, petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Spawn penyerbu di sisi kanan. |
+| `lib/game/components/arena_grid_component.dart` | Area penempatan 720 × 400, petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Spawn penyerbu di sisi kanan. Kamera mencakup 190 unit tambahan di atas grid untuk siluet kota. Ilustrasi assets/images/arena/pos-merapi.webp dirender sekali ke Picture bersama marka lantai. |
 | `lib/game/ambatron_game.dart` | Memiliki grid, komponen dan peta `cells` dengan kunci (baris, kolom). Saat pembela mati, lepaskan komponen serta entri petaknya. Penempatan menolak koordinat di luar grid, petak terisi, dan energi kurang. |
 | `lib/game/components/defender_component.dart` | Pembela memiliki HP dan hitbox. Si Imut menghasilkan 25 energi tiap 4 detik, Mas Faiz menembak ke kanan tiap 1,4 detik, Mas Fuad memiliki 300 HP. Arena menambah 10 energi tiap 5 detik agar pemain tetap bisa membangun setelah menghabiskan energi awal. Interval ini nilai awal untuk playtest. |
 | `lib/game/components/projectile_component.dart` | Satu proyektil mengurangi 25 HP satu EnemyComponent lalu menghilang. Sultan menangani eliminasi, skor, perilaku musuh saat bertemu penghadang, dan syarat akhir permainan. |

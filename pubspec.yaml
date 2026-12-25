@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/images/menu/roster-poster.webp
     - assets/images/ambatron-outpost.webp
+    - assets/images/arena/pos-merapi.webp
     - assets/audio/
     - assets/images/characters/amba/standard/walk.png
     - assets/images/characters/amba/red_helmet/walk.png

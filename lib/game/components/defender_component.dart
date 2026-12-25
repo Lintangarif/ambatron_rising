@@ -14,6 +14,12 @@ abstract class DefenderComponent extends PositionComponent {
   final UnitProfile profile;
   double get maxHp => profile.hp;
   double hp;
+  final _shadowPaint = Paint()..color = const Color(0x9409121c);
+  @override
+  void render(Canvas canvas) {
+    canvas.drawOval(const Rect.fromLTWH(14, 65, 48, 9), _shadowPaint);
+  }
+
   @override
   Future<void> onLoad() async {
     final entry = roster.firstWhere((e) => e.profile == profile);
