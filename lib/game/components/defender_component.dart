@@ -1,20 +1,57 @@
+import 'dart:ui';
+
 import 'package:flame/components.dart';
+import 'package:flame/collisions.dart';
+import 'package:flame/flame.dart';
+
+import '../../characters/roster.dart';
+import '../../core/unit_profile.dart';
 
 abstract class DefenderComponent extends PositionComponent {
-  DefenderComponent({required this.maxHp}) : hp = maxHp;
-
-  final double maxHp;
+  DefenderComponent(this.profile)
+    : hp = profile.hp,
+      super(size: Vector2.all(76), anchor: Anchor.center, priority: 1);
+  final UnitProfile profile;
+  double get maxHp => profile.hp;
   double hp;
+  @override
+  Future<void> onLoad() async {
+    final entry = roster.firstWhere((e) => e.profile == profile);
+    final sheet = await Flame.images.load('characters/${entry.path}');
+    add(
+      SpriteAnimationComponent(
+        size: size.clone(),
+        paint: Paint()..filterQuality = FilterQuality.none,
+        animation: SpriteAnimation.fromFrameData(
+          sheet,
+          SpriteAnimationData.sequenced(
+            amount: 4,
+            stepTime: .18,
+            textureSize: Vector2.all(sheet.height.toDouble()),
+          ),
+        ),
+      ),
+    );
+    add(RectangleHitbox());
+  }
 }
 
 class SiImutComponent extends DefenderComponent {
-  SiImutComponent() : super(maxHp: 100);
+  SiImutComponent({void Function()? produce}) : super(UnitProfile.siImut) {
+    if (produce != null) {
+      add(TimerComponent(period: 4, repeat: true, onTick: produce));
+    }
+  }
 }
 
 class MasFuadComponent extends DefenderComponent {
-  MasFuadComponent() : super(maxHp: 300);
+  MasFuadComponent() : super(UnitProfile.masFuad);
 }
 
 class MasFaizComponent extends DefenderComponent {
-  MasFaizComponent() : super(maxHp: 120);
+  MasFaizComponent({void Function()? shoot}) : super(UnitProfile.masFaiz) {
+    if (shoot != null) {
+      add(TimerComponent(period: 1.4, repeat: true, onTick: shoot));
+    }
+  }
 }

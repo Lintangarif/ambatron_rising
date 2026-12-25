@@ -9,6 +9,10 @@ Game 2D Lane Tower Defense pada arena grid 5 x 9 menggunakan Flutter, Flame Engi
 
 Program Studi Informatika, Fakultas Ilmu Komputer, Institut Teknologi Tangerang Selatan.
 
+## Demo bagian Lintang
+
+[Video demo pembela (MP4)](docs/demo/demo-lintang.mp4) memperlihatkan Splash, menu, pemilihan Pos Merapi, penempatan tiga jenis pembela, produksi energi dan tembakan Mas Faiz. Arena berjalan di web. Logika gelombang, musuh serta layar Sesi 12–13 dilanjutkan oleh Sultan.
+
 ## Panduan tim
 
 Lihat [AGENTS.md](AGENTS.md) untuk struktur kode dan aset, pembagian tugas Lintang dan Sultan, status tiap sesi, serta alur integrasi Git.

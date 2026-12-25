@@ -1,3 +1,5 @@
+import '../../core/unit_profile.dart';
+
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 
@@ -22,9 +24,19 @@ abstract class EnemyComponent extends PositionComponent
 }
 
 class AmbaDroidComponent extends EnemyComponent {
-  AmbaDroidComponent() : super(maxHp: 100, speed: 35, damage: 15);
+  AmbaDroidComponent()
+    : super(
+        maxHp: UnitProfile.amba.hp,
+        speed: UnitProfile.amba.speed,
+        damage: UnitProfile.amba.damage,
+      );
 }
 
 class PakVinsenComponent extends EnemyComponent {
-  PakVinsenComponent() : super(maxHp: 60, speed: 75, damage: 12);
+  PakVinsenComponent()
+    : super(
+        maxHp: UnitProfile.pakVinsen.hp,
+        speed: UnitProfile.pakVinsen.speed,
+        damage: UnitProfile.pakVinsen.damage,
+      );
 }

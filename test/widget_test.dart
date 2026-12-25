@@ -29,7 +29,7 @@ void main() {
   });
 
   testWidgets(
-    'Menu opens its routes and selects a character from all seven cards',
+    'Menu opens its routes and opens unit statistics without choosing a character',
     (tester) async {
       await launchApp(tester);
       await tester.tap(find.text('Lewati'));
@@ -46,12 +46,15 @@ void main() {
       await tester.ensureVisible(heavy);
       await tester.tap(heavy);
       await tester.pumpAndSettle();
-      expect(find.text('Penyerbu · Armor berat'), findsOneWidget);
+      expect(find.text('100 HP'), findsOneWidget);
+      expect(find.text('35 unit/dtk'), findsOneWidget);
+      await tester.tap(find.text('Tutup'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Mulai'));
 
       await tester.tap(find.text('Mulai'));
       await tester.pumpAndSettle();
-      expect(find.text('Level Selection'), findsOneWidget);
+      expect(find.text('Pilih arena'), findsOneWidget);
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
       await tester.pumpAndSettle();
 

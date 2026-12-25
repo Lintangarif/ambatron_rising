@@ -4,12 +4,12 @@ Game tower defense lima jalur dengan Flutter, Flame dan Riverpod. Buka proyek da
 
 ## Mulai dari Sesi 10
 
-Jalankan `flutter pub get`, lalu `flutter run -d chrome`. Aplikasi membuka Splash di rute `/`. Tunggu 2,8 detik atau tekan **Lewati** untuk masuk ke `/menu`. Pilih salah satu dari tujuh kartu untuk mengganti sprite dan peran di panggung. Di ponsel, gulir untuk menjangkau seluruh kartu. **Mulai** menuju `/levels` dan **Pengaturan** menuju `/settings`. Kedua tujuan ini masih halaman sementara.
+Jalankan `flutter pub get`, lalu `flutter run -d chrome`. Aplikasi membuka Splash di rute `/`. Tunggu 2,8 detik atau tekan **Lewati** untuk masuk ke `/menu`. Menu menampilkan poster tim. Pemain memimpin pembela sejak awal. Ketuk kartu di Arsip unit untuk melihat statistik dan animasi. Profil bersama menu dan komponen Flame berada di lib/core/unit_profile.dart. Di ponsel, gulir untuk menjangkau seluruh kartu. **Mulai** menuju `/levels` dan **Pengaturan** menuju `/settings`. Pilih **Pos Merapi → Masuk arena** untuk memulai sesi pertahanan baru. Settings masih halaman sementara milik Sultan.
 
 | Sesi | Cakupan | Status serah terima |
 | --- | --- | --- |
 | 10 | Splash, Main Menu, kartu dan preview karakter | Bisa didemokan di web |
-| 11 | Level Selection dan Gameplay | Lanjutkan dari halaman level dan GameWidget yang sudah terdaftar. Arena, unit dan gelombang perlu diintegrasikan. |
+| 11 | Level Selection dan Gameplay | Jalur Lintang siap: level, grid, HUD energi, kartu, tiga pembela dan proyektil. Spawner serta logika musuh menunggu Sultan. |
 | 12 | Pause dan Game Over | Overlay sudah terdaftar. Hubungkan dengan status dan siklus hidup permainan. |
 | 13 | Result dan Settings | Lengkapi skor, pencapaian dan pengaturan. |
 | 14–16 | Presentasi ZMeet | Siapkan demo sesuai peran masing-masing. |
@@ -19,14 +19,16 @@ Jalankan `flutter pub get`, lalu `flutter run -d chrome`. Aplikasi membuka Splas
 | Lokasi | Isi dan titik masuk |
 | --- | --- |
 | `lib/main.dart`, `lib/core/` | Rute, ProviderScope, enum dan konstanta yang dipakai bersama |
-| `lib/features/menu/` | SplashScreen, MainMenuScreen, palet menu dan pelukis latar pixel OutpostSky |
+| `lib/features/menu/` | SplashScreen, MainMenuScreen, palet menu, RosterPoster untuk ilustrasi tim dan OutpostSky untuk latar Splash |
 | `lib/characters/` | `roster.dart` memetakan nama, peran, pose dan sheet. `character_sprite.dart` menampilkan frame di Flutter. |
 | `lib/screens/` | Layar level, permainan dan pengaturan. GameScreen menghubungkan GameWidget dengan overlay Flutter. |
 | `lib/game/`, `lib/game/components/` | AmbatronGame, layanan audio, grid, pembela, proyektil, musuh dan spawner. AmbaWalkComponent memuat animasi Amba untuk Flame. |
 | `lib/overlays/`, `lib/state/` | HUD, kartu unit, pause, game over, hasil dan provider Riverpod |
-| `test/` | Navigasi, seleksi kartu, tata letak sempit dan pemuatan tiga animasi Amba |
+| `test/` | Navigasi, arsip unit, tata letak sempit dan pemuatan tiga animasi Amba |
 
 ## Aset karakter
+
+Poster menu ada di `assets/images/menu/roster-poster.webp`. Ilustrasi ini ditampilkan utuh agar ketujuh karakter terlihat. Galeri dan arena memakai sprite sheet yang terpisah.
 
 Sheet aktif berada di `assets/images/characters/`. Path berikut relatif terhadap folder tersebut.
 
@@ -73,14 +75,18 @@ Lintang melanjutkan pekerjaan di `lintang`. Untuk sesi berikutnya, push perubaha
 
 ## Titik mulai Sesi 11
 
-Di akhir Sesi 10, `/menu` → **Mulai** → `/levels` berhenti pada tulisan **Level Selection**. Rute `/game` sudah membuat satu `AmbatronGame` di `GameScreen.initState`. Metode `AmbatronGame.onLoad` belum menambahkan komponen dan kelima overlay masih mengembalikan `SizedBox.shrink()`. Ketujuh kartu menu berfungsi sebagai galeri. Pemilihan unit saat bertarung memakai `selectedUnitProvider`.
+Pos Merapi adalah arena pertama. Jalankan dari Splash, buka Menu → Mulai → Masuk arena. Pilih Si Imut dan ketuk kolom belakang, lalu tempatkan Mas Faiz dan Mas Fuad saat energi cukup. Ketuk ulang petak terisi untuk memeriksa penolakan tanpa biaya. Keluar dan masuk lagi untuk memulai sesi baru dengan 100 energi.
 
-| Siapa | Mulai di sini | Cara mengecek hasil pertama |
-| --- | --- | --- |
-| Lintang | Sambungkan pilihan level di `lib/screens/level_selection_screen.dart` ke `/game`. Isi `lib/game/components/arena_grid_component.dart` dan pasang grid di `AmbatronGame.onLoad`. Untuk penempatan pembela, gunakan `UnitType.cost` dan `EnergyNotifier.spendEnergy` yang sudah ada. | Dari menu, pilih level dan masuk ke arena 5 × 9. Setelah kartu unit tersambung, pasang satu pembela di petak kosong. Coba lagi di petak yang sama dan pastikan energi hanya terpotong sekali. |
-| Sultan | Mulai dari `lib/game/components/enemy_component.dart`. `AmbaDroidComponent` dan `PakVinsenComponent` sudah memiliki statistik serta mewarisi hitbox. Pasang visual `AmbaWalkComponent` pada Amba dan gerakkan komponen induknya. Lanjutkan di `wave_spawner_component.dart` untuk spawn per jalur dan hubungkan hitungan gelombang ke `waveProvider`. | Uji satu Amba di satu jalur Flame. Setelah waktu permainan maju, koordinat x mengecil, y tetap, serta sprite dan hitbox mengikuti posisi induk. Pengujian komponen ini bisa dilakukan sebelum layar level milik Lintang selesai. |
+| Modul | Kontrak untuk integrasi |
+| --- | --- |
+| `lib/screens/game_screen.dart` | Scope energi dan pilihan unit baru per sesi. HUD dan kartu berada di luar kanvas. GameWidget tetap menyediakan slot overlay pause, game over dan result untuk Sultan. |
+| `lib/game/components/arena_grid_component.dart` | Dunia 720 × 400, petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Spawn penyerbu di sisi kanan. |
+| `lib/game/ambatron_game.dart` | Memiliki grid, komponen dan peta `cells` dengan kunci (baris, kolom). Saat pembela mati, lepaskan komponen serta entri petaknya. Penempatan menolak koordinat di luar grid, petak terisi, dan energi kurang. |
+| `lib/game/components/defender_component.dart` | Pembela memiliki HP dan hitbox. Si Imut menghasilkan 25 energi tiap 4 detik, Mas Faiz menembak ke kanan tiap 1,4 detik, Mas Fuad memiliki 300 HP. Arena menambah 10 energi tiap 5 detik agar pemain tetap bisa membangun setelah menghabiskan energi awal. Interval ini nilai awal untuk playtest. |
+| `lib/game/components/projectile_component.dart` | Satu proyektil mengurangi 25 HP satu EnemyComponent lalu menghilang. Sultan menangani eliminasi, skor, perilaku musuh saat bertemu penghadang, dan syarat akhir permainan. |
+| `lib/overlays/` | HUD membaca energi, gelombang dari waveProvider dan rata-rata update Flame per dua detik. Sultan menghubungkan tombol jeda setelah Pause tersedia. |
 
-Saat menyatukan pekerjaan, gunakan ukuran arena dan posisi pusat jalur dari grid yang sama untuk penempatan, spawn dan proyektil. Sepakati siapa yang memasang grid dan spawner di `lib/game/ambatron_game.dart`. Konstanta jumlah jalur, kolom, gelombang, energi awal dan biaya unit tersedia di `lib/core/constants.dart`.
+**Langkah pertama Sultan.** Pasang AmbaWalkComponent sebagai visual AmbaDroidComponent, hubungkan gerak penyerbu ke jalur grid dan uji satu Amba sebelum memasang spawner. Tugas Sesi 12–13, reset arena dan audio tetap mengikuti pembagian di atas.
 
 ## Pemeriksaan sebelum integrasi
 

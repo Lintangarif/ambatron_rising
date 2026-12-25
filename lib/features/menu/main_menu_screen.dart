@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import '../../characters/character_sprite.dart';
 import '../../characters/roster.dart';
 import 'menu_palette.dart';
-import 'outpost_sky.dart';
+import 'roster_poster.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -14,9 +14,6 @@ class MainMenuScreen extends StatefulWidget {
 }
 
 class _MainMenuScreenState extends State<MainMenuScreen> {
-  int selected = 3;
-  final stageKey = GlobalKey();
-
   Future<void> exitMenu() async {
     final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final exit = await showDialog<bool>(
@@ -55,7 +52,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final entry = roster[selected];
     return Scaffold(
       backgroundColor: menuBackground,
       body: SafeArea(
@@ -100,7 +96,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 ),
                 const SizedBox(height: 14),
                 const Text(
-                  'Pertahankan lima jalur dari tiga gelombang musuh.',
+                  'Pimpin pasukan pembela. Jaga lima jalur dari tiga gelombang penyerbu.',
                   style: TextStyle(color: menuMuted, fontSize: 16, height: 1.4),
                 ),
                 const SizedBox(height: 20),
@@ -138,65 +134,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 ),
               ],
             );
-            final stage = Column(
-              key: stageKey,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: wide
-                      ? 258
-                      : narrow
-                      ? 172
-                      : 228,
-                  child: CustomPaint(
-                    painter: const OutpostSky(),
-                    child: Align(
-                      alignment: const Alignment(0, .6),
-                      child: CharacterSprite(
-                        entry,
-                        size: wide
-                            ? 245
-                            : narrow
-                            ? 164
-                            : 210,
-                        animate: true,
-                      ),
-                    ),
-                  ),
-                ),
-                ColoredBox(
-                  color: menuPanel,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Wrap(
-                      spacing: 14,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          entry.name,
-                          style: const TextStyle(
-                            color: menuInk,
-                            fontFamily: pixel,
-                            fontSize: 17,
-                          ),
-                        ),
-                        Text(
-                          entry.role,
-                          style: const TextStyle(
-                            color: menuMuted,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: narrow ? 16 : 32,
@@ -208,39 +145,42 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Menu utama',
-                        style: TextStyle(
-                          fontFamily: pixel,
-                          color: menuMuted,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const Divider(color: menuBorder, height: 20),
                       if (wide)
                         Row(
                           children: [
-                            Expanded(flex: 4, child: controls),
+                            Expanded(flex: 1, child: controls),
                             const SizedBox(width: 30),
-                            Expanded(flex: 5, child: stage),
+                            const Expanded(flex: 2, child: RosterPoster()),
                           ],
                         )
                       else ...[
+                        const RosterPoster(),
+                        const SizedBox(height: 16),
                         controls,
-                        const SizedBox(height: 10),
-                        stage,
                       ],
                       const SizedBox(height: 24),
-                      Semantics(
-                        header: true,
-                        child: const Text(
-                          'Pilih karakter',
-                          style: TextStyle(
-                            fontFamily: pixel,
-                            fontSize: 22,
-                            color: menuInk,
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        alignment: WrapAlignment.spaceBetween,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: const Text(
+                              'Arsip unit',
+                              style: TextStyle(
+                                fontFamily: pixel,
+                                fontSize: 22,
+                                color: menuInk,
+                              ),
+                            ),
                           ),
-                        ),
+                          const Text(
+                            'Ketuk unit untuk melihat statistik',
+                            style: TextStyle(color: menuMuted),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       LayoutBuilder(
@@ -263,25 +203,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                                   width: w,
                                   child: _CharacterCard(
                                     entry: roster[i],
-                                    selected: i == selected,
-                                    faction: i < 3 ? 'Pembela' : 'Musuh',
-                                    onTap: () {
-                                      setState(() => selected = i);
-                                      if (!wide &&
-                                          stageKey.currentContext != null) {
-                                        Scrollable.ensureVisible(
-                                          stageKey.currentContext!,
-                                          duration:
-                                              MediaQuery.disableAnimationsOf(
-                                                context,
-                                              )
-                                              ? Duration.zero
-                                              : const Duration(
-                                                  milliseconds: 240,
-                                                ),
-                                        );
-                                      }
-                                    },
+                                    onTap: () => showDialog<void>(
+                                      context: context,
+                                      builder: (_) =>
+                                          _UnitDossier(entry: roster[i]),
+                                    ),
                                   ),
                                 ),
                             ],
@@ -301,30 +227,19 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 }
 
 class _CharacterCard extends StatelessWidget {
-  const _CharacterCard({
-    required this.entry,
-    required this.faction,
-    required this.selected,
-    required this.onTap,
-  });
+  const _CharacterCard({required this.entry, required this.onTap});
   final RosterEntry entry;
-  final String faction;
-  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      selected: selected,
-      label: '${entry.name}, $faction',
+      label: 'Statistik ${entry.name}, ${entry.profile.faction}',
       child: Material(
-        color: selected ? const Color(0xff263143) : menuPanel,
+        color: menuPanel,
         shape: RoundedRectangleBorder(
-          side: BorderSide(
-            color: selected ? menuAmber : menuBorder,
-            width: selected ? 2 : 1,
-          ),
+          side: BorderSide(color: menuBorder, width: 1),
         ),
         child: InkWell(
           onTap: onTap,
@@ -336,7 +251,7 @@ class _CharacterCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    faction,
+                    entry.profile.faction,
                     style: const TextStyle(color: menuMuted, fontSize: 12),
                   ),
                   Center(child: CharacterSprite(entry, size: 96)),
@@ -356,6 +271,80 @@ class _CharacterCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _UnitDossier extends StatelessWidget {
+  const _UnitDossier({required this.entry});
+  final RosterEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = entry.profile;
+    final stats = {
+      'Daya tahan': '${profile.hp.toInt()} HP',
+      if (profile.unit != null)
+        'Biaya penempatan': '${profile.unit!.cost} energi',
+      if (profile.unit == null) ...{
+        'Serangan': '${profile.damage.toInt()}',
+        'Kecepatan': '${profile.speed.toInt()} unit/dtk',
+      },
+    };
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: menuPanel,
+      shape: const RoundedRectangleBorder(side: BorderSide(color: menuBorder)),
+      title: Text(
+        entry.name,
+        style: const TextStyle(fontFamily: pixel, color: menuInk, fontSize: 22),
+      ),
+      content: SizedBox(
+        width: 340,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ColoredBox(
+              color: menuBackground,
+              child: Center(
+                child: CharacterSprite(entry, size: 136, animate: true),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              '${profile.faction}  /  ${entry.role}',
+              style: TextStyle(color: entry.color, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(profile.description, style: const TextStyle(color: menuInk)),
+            const SizedBox(height: 12),
+            for (final stat in stats.entries) ...[
+              const Divider(color: menuBorder),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                children: [
+                  Text(stat.key, style: const TextStyle(color: menuMuted)),
+                  Text(
+                    stat.value,
+                    style: const TextStyle(
+                      color: menuInk,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Tutup', style: TextStyle(color: menuAmber)),
+        ),
+      ],
     );
   }
 }
