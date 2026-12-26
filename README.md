@@ -15,11 +15,11 @@ Program Studi Informatika, Fakultas Ilmu Komputer, Institut Teknologi Tangerang 
 
 ## Panduan tim
 
-Lihat [AGENTS.md](AGENTS.md) untuk struktur kode dan aset, pembagian tugas Lintang dan Sultan, status tiap sesi, serta alur integrasi Git.
+Sultan bisa membuka folder repo di editor AI lalu menyalin pesan berikut. AI perlu akses file dan terminal. [Panduan lengkap](AGENTS.md) memuat aturan permainan, urutan pengerjaan, parameter unit dan enam skenario uji dari proposal.
 
-Untuk melanjutkan sebagai Sultan, ikuti [langkah sinkronisasi branch](AGENTS.md#melanjutkan-dari-github) lalu buka [titik mulai Sesi 11](AGENTS.md#titik-mulai-sesi-11). Contoh pesan pertama untuk AI di folder repo:
+> Saya Sultan, Orang 2. Selesaikan seluruh bagian saya untuk Sesi 11–13 sampai Ambatron Rising bisa dimainkan dari awal sampai menang, kalah, lihat hasil dan main ulang. Cek Git dan lindungi perubahan lokal. Jalankan `git fetch origin` dan baca `git show origin/main:AGENTS.md`. Gunakan branch sultan dan ikuti langkah sinkronisasi di panduan. Baca AGENTS.md terbaru sampai akhir, periksa kode yang ada dan langsung implementasikan semua tahap Sultan. Pertahankan kontribusi Lintang. Uji BB-01 sampai BB-06, perbaiki kegagalan, buat build yang tersedia, rekam demo final dan laporkan bukti serta kendala. Lanjutkan sampai kriteria selesai terpenuhi atau ada hambatan konkret.
 
-> Saya Sultan, lanjutkan Sesi 11 di branch `sultan`. Baca AGENTS.md, cek status Git dan sinkronkan dengan main sesuai panduan. Kerjakan langkah pertama saya sampai satu Amba berjalan ke kiri pada satu jalur dengan sprite dan hitbox yang mengikuti. Jalankan tes dan laporkan hasilnya.
+Untuk menyiapkan branch sendiri, ikuti [sinkronisasi Git](AGENTS.md#melanjutkan-dari-github). Saat sudah berada di branch sultan, pull biasa mengikuti branch itu. Merge origin/main juga diperlukan untuk mengambil hasil tim yang lebih baru.
 
 ## Menjalankan Proyek
 
