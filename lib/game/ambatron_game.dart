@@ -15,7 +15,7 @@ class AmbatronGame extends FlameGame with HasCollisionDetection {
     required this.earn,
   }) : super(
          camera: CameraComponent.withFixedResolution(
-           width: ArenaGridComponent.widthPx,
+           width: ArenaGridComponent.sceneWidth,
            height: ArenaGridComponent.sceneHeight,
          ),
        );
@@ -28,7 +28,10 @@ class AmbatronGame extends FlameGame with HasCollisionDetection {
   Future<void> onLoad() async {
     await super.onLoad();
     camera.viewfinder.anchor = Anchor.topLeft;
-    camera.viewfinder.position = Vector2(0, -ArenaGridComponent.skylineHeight);
+    camera.viewfinder.position = Vector2(
+      -ArenaGridComponent.baseWidth,
+      -ArenaGridComponent.skylineHeight,
+    );
     world.add(ArenaGridComponent(place));
     world.add(TimerComponent(period: 5, repeat: true, onTick: () => earn(10)));
   }

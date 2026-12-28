@@ -20,7 +20,10 @@ class ProjectileComponent extends PositionComponent with CollisionCallbacks {
   void update(double dt) {
     super.update(dt);
     position.x += speed * dt;
-    if (position.x > ArenaGridComponent.widthPx) removeFromParent();
+    if (position.x >
+        ArenaGridComponent.widthPx + ArenaGridComponent.entryWidth) {
+      removeFromParent();
+    }
   }
 
   @override
@@ -29,7 +32,10 @@ class ProjectileComponent extends PositionComponent with CollisionCallbacks {
   }
 
   @override
-  void onCollisionStart(Set<Vector2> intersectionPoints, PositionComponent other) {
+  void onCollisionStart(
+    Set<Vector2> intersectionPoints,
+    PositionComponent other,
+  ) {
     super.onCollisionStart(intersectionPoints, other);
     if (other is EnemyComponent && !spent && other.hp > 0) {
       spent = true;

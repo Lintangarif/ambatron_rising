@@ -1,7 +1,9 @@
 import 'package:ambatron_rising/core/enums.dart';
 import 'package:ambatron_rising/game/ambatron_game.dart';
+import 'package:ambatron_rising/game/components/arena_grid_component.dart';
 import 'package:ambatron_rising/game/components/defender_component.dart';
 import 'package:ambatron_rising/state/energy_provider.dart';
+import 'package:flame/components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,4 +37,19 @@ void main() {
     expect(game.cells[(4, 8)], isA<MasFuadComponent>());
     expect(state.read(energyProvider), 0);
   });
+
+  test(
+    'Arena grid keeps 5x9 coordinates intact with Pos Merapi on the left',
+    () {
+      expect(ArenaGridComponent.widthPx, 720);
+      expect(ArenaGridComponent.heightPx, 400);
+      expect(ArenaGridComponent.baseWidth, greaterThan(0));
+      expect(
+        ArenaGridComponent.sceneWidth,
+        greaterThan(ArenaGridComponent.widthPx),
+      );
+      expect(ArenaGridComponent.cellCenter(0, 0), Vector2(40, 40));
+      expect(ArenaGridComponent.cellCenter(4, 8), Vector2(680, 360));
+    },
+  );
 }

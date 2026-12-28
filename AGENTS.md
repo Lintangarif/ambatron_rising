@@ -109,7 +109,7 @@ Pos Merapi adalah arena pertama. Jalankan dari Splash, buka Menu → Mulai → M
 | Modul | Kontrak untuk integrasi |
 | --- | --- |
 | `lib/screens/game_screen.dart` | Scope energi dan pilihan unit baru per sesi. HUD dan kartu berada di luar kanvas. GameWidget tetap menyediakan slot overlay pause, game over dan result untuk Sultan. |
-| `lib/game/components/arena_grid_component.dart` | Area penempatan 720 × 400, petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Spawn penyerbu di sisi kanan. Kamera mencakup 190 unit tambahan di atas grid untuk siluet kota. Ilustrasi assets/images/arena/pos-merapi.webp dirender sekali ke Picture bersama marka lantai. |
+| `lib/game/components/arena_grid_component.dart` | Area penempatan 720 × 400 (`x: 0..720`, `y: 0..400`), petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Benteng piksel Pos Merapi berdiri langsung di sisi kiri di belakang kolom 0 (`x: -176..0`), cakrawala Merapi di atas (`y: -96..0`), dan jalur masuk penyerbu di kanan (`x: 720..784`). Spawn penyerbu di sisi kanan (`x >= widthPx`) dan anggap lolos ke Pos Merapi saat melewati `x <= 0`. Seluruh latar digambar real pixel art ke Picture sekali tanpa gambar tempelan. |
 | `lib/game/ambatron_game.dart` | Memiliki grid, komponen dan peta `cells` dengan kunci (baris, kolom). Saat pembela mati, lepaskan komponen serta entri petaknya. Penempatan menolak koordinat di luar grid, petak terisi, dan energi kurang. |
 | `lib/game/components/defender_component.dart` | Pembela memiliki HP dan hitbox. Si Imut menghasilkan 25 energi tiap 4 detik, Mas Faiz menembak ke kanan tiap 1,4 detik, Mas Fuad memiliki 300 HP. Arena menambah 10 energi tiap 5 detik agar pemain tetap bisa membangun setelah menghabiskan energi awal. Interval ini nilai awal untuk playtest. |
 | `lib/game/components/projectile_component.dart` | Satu proyektil mengurangi 25 HP satu EnemyComponent lalu menghilang. Sultan menangani eliminasi, skor, perilaku musuh saat bertemu penghadang, dan syarat akhir permainan. |
@@ -162,7 +162,7 @@ Tambahkan override sesi untuk wave, status dan skor di scope GameScreen atau res
 ### 1. Satu jalur dahulu
 
 1. Tentukan ukuran nonnol dan anchor musuh sebelum hitbox dibuat. Untuk anchor tengah, gunakan pusat baris dari `ArenaGridComponent.cellCenter(row, 0).y`. Jika visual anak memakai bottomCenter, titik kakinya di lokal (lebar/2, tinggi). Panggil implementasi onLoad induk.
-2. Tempatkan musuh di tepi kanan dunia permainan. Tambahkan ke `game.world` seperti pembela dan proyektil. Benteng berada di y negatif. Jangan tambahkan tinggi latar ke koordinat jalur.
+2. Tempatkan musuh di tepi kanan dunia permainan (`x >= ArenaGridComponent.widthPx`). Tambahkan ke `game.world` seperti pembela dan proyektil. Benteng Pos Merapi berada di x negatif (`-176..0`) dan cakrawala di y negatif (`-96..0`). Jangan tambahkan offset latar ke koordinat jalur.
 3. Pakai `position.x -= speed * dt` ketika bebas dan status playing. Gunakan sheet jalan Amba yang menghadap kiri serta sheet lari Pak Vinsen. Untuk Vinsen, hitung ukuran frame dari gambar aktual. Pertahankan empat frame horizontal dan sampling piksel terdekat.
 4. Periksa satu Amba lalu satu Vinsen. Keduanya mendekati sisi kiri, y tetap dan visual mengikuti hitbox. Ulangi pada baris pertama serta terakhir setelah ukuran jendela berubah.
 

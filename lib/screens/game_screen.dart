@@ -46,9 +46,9 @@ class _BattleState extends ConsumerState<_Battle> {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: (MediaQuery.sizeOf(context).height * 0.99).clamp(
-                680.0,
-                1040.0,
+              maxWidth: (MediaQuery.sizeOf(context).height * 1.48).clamp(
+                760.0,
+                1180.0,
               ),
             ),
             child: Padding(
@@ -60,7 +60,7 @@ class _BattleState extends ConsumerState<_Battle> {
                   const SizedBox(height: 8),
                   AspectRatio(
                     aspectRatio:
-                        ArenaGridComponent.widthPx /
+                        ArenaGridComponent.sceneWidth /
                         ArenaGridComponent.sceneHeight,
                     child: GameWidget<AmbatronGame>(
                       game: game,
