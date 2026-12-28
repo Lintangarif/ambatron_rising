@@ -11,7 +11,8 @@ Program Studi Informatika, Fakultas Ilmu Komputer, Institut Teknologi Tangerang 
 
 ## Demo bagian Lintang
 
-[Video demo pembela (MP4)](docs/demo/demo-lintang.mp4) memperlihatkan Splash, menu, pemilihan Pos Merapi, penempatan tiga jenis pembela, produksi energi dan tembakan Mas Faiz. Arena berjalan di web. Logika gelombang, musuh serta layar Sesi 12–13 dilanjutkan oleh Sultan.
+- [Video demo Sesi 11 (MP4, 14 detik)](docs/demo/demo-sesi11-lintang.mp4) khusus menampilkan pemilihan arena **Pos Merapi**, grid 5 × 9, validasi penolakan petak terisi dan energi kurang, penempatan tiga pembela (Si Imut, Mas Faiz, Mas Fuad), produksi energi berkala, serta proyektil Mas Faiz.
+- [Video demo lengkap Sesi 10–11 (MP4, 30 detik)](docs/demo/demo-lintang.mp4) memperlihatkan alur mulai dari Splash, Main Menu, pemilihan Pos Merapi, hingga arena pembela di web. Logika gelombang, musuh serta layar Sesi 12–13 dilanjutkan oleh Sultan.
 
 ## Panduan tim
 
