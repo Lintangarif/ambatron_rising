@@ -9,6 +9,9 @@ class GameConstants {
   static const int siImutCost = 50;
   static const int masFuadCost = 75;
   static const int masFaizCost = 100;
+  static const int siImutEnergy = 25;
+  static const int siImutPeriod = 4;
+  static const double masFaizDamage = 25;
 
   static const String battleHudOverlayId = 'battle_hud';
   static const String unitCardBarOverlayId = 'unit_card_bar';

@@ -5,6 +5,7 @@ import 'package:flame/collisions.dart';
 import 'package:flame/flame.dart';
 
 import '../../characters/roster.dart';
+import '../../core/constants.dart';
 import '../../core/unit_profile.dart';
 
 abstract class DefenderComponent extends PositionComponent {
@@ -14,6 +15,28 @@ abstract class DefenderComponent extends PositionComponent {
   final UnitProfile profile;
   double get maxHp => profile.hp;
   double hp;
+  bool _dead = false;
+  void Function(DefenderComponent defender)? onDefeated;
+
+  bool get isAlive => !_dead && hp > 0;
+  bool get isDead => !isAlive;
+
+  void takeDamage(double amount) {
+    if (!isAlive || amount <= 0) return;
+    hp = (hp - amount).clamp(0, maxHp);
+    if (hp <= 0 && !_dead) {
+      _dead = true;
+      onDefeated?.call(this);
+    }
+  }
+
+  /// Marks the defender as gone without triggering the death callback.
+  ///
+  /// Used when the player removes a unit manually from the arena.
+  void retire() {
+    _dead = true;
+  }
+
   final _shadowPaint = Paint()..color = const Color(0x9409121c);
   @override
   void render(Canvas canvas) {
@@ -45,7 +68,15 @@ abstract class DefenderComponent extends PositionComponent {
 class SiImutComponent extends DefenderComponent {
   SiImutComponent({void Function()? produce}) : super(UnitProfile.siImut) {
     if (produce != null) {
-      add(TimerComponent(period: 4, repeat: true, onTick: produce));
+      add(
+        TimerComponent(
+          period: GameConstants.siImutPeriod.toDouble(),
+          repeat: true,
+          onTick: () {
+            if (isAlive) produce();
+          },
+        ),
+      );
     }
   }
 }
@@ -57,7 +88,15 @@ class MasFuadComponent extends DefenderComponent {
 class MasFaizComponent extends DefenderComponent {
   MasFaizComponent({void Function()? shoot}) : super(UnitProfile.masFaiz) {
     if (shoot != null) {
-      add(TimerComponent(period: 1.4, repeat: true, onTick: shoot));
+      add(
+        TimerComponent(
+          period: 1.4,
+          repeat: true,
+          onTick: () {
+            if (isAlive) shoot();
+          },
+        ),
+      );
     }
   }
 }

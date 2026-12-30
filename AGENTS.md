@@ -14,14 +14,14 @@
 
 ## Mulai dari Sesi 10
 
-Jalankan `flutter pub get`, lalu `flutter run -d chrome`. Aplikasi membuka Splash di rute `/`. Tunggu 2,8 detik atau tekan **Lewati** untuk masuk ke `/menu`. Menu menampilkan poster tim. Pemain memimpin pembela sejak awal. Ketuk kartu di Arsip unit untuk melihat statistik dan animasi. Profil bersama menu dan komponen Flame berada di lib/core/unit_profile.dart. Di ponsel, gulir untuk menjangkau seluruh kartu. **Mulai** menuju `/levels` dan **Pengaturan** menuju `/settings`. Pilih **Pos Merapi → Masuk arena** untuk memulai sesi pertahanan baru. Settings masih halaman sementara milik Sultan.
+Jalankan `flutter pub get`, lalu `flutter run -d chrome`. Aplikasi membuka Splash di rute `/`. Tunggu 2,8 detik atau tekan **Lewati** untuk masuk ke `/menu`. Menu menampilkan poster tim. Pemain memimpin pembela sejak awal. Ketuk kartu di Arsip unit untuk melihat statistik dan animasi. Profil bersama menu dan komponen Flame berada di lib/core/unit_profile.dart. Di ponsel, gulir untuk menjangkau seluruh kartu. **Mulai** menuju `/levels` dan **Pengaturan** menuju `/settings`. Pilih **Pos Merapi → Masuk arena** untuk memulai sesi pertahanan baru. Di arena, pemain bisa menjeda, melanjutkan, mulai ulang, keluar ke menu, melihat Game Over/Result, dan mengubah SFX, volume, serta tampilan FPS di Settings.
 
 | Sesi | Cakupan | Status serah terima |
 | --- | --- | --- |
 | 10 | Splash, Main Menu, kartu dan preview karakter | Bisa didemokan di web |
-| 11 | Level Selection dan Gameplay | Jalur Lintang siap: level, grid, HUD energi, kartu, tiga pembela dan proyektil. Spawner serta logika musuh menunggu Sultan. |
-| 12 | Pause dan Game Over | Overlay sudah terdaftar. Hubungkan dengan status dan siklus hidup permainan. |
-| 13 | Result dan Settings | Lengkapi skor, pencapaian dan pengaturan. |
+| 11 | Level Selection dan Gameplay | Selesai: grid, tiga pembela, proyektil, Amba/Pak Vinsen, RectangleHitbox, tiga gelombang, menang/kalah, skor, SFX. |
+| 12 | Pause dan Game Over | Selesai: jeda dari HUD/fokus hilang, resume, Game Over, restart rute baru, keluar ke menu tanpa Splash. |
+| 13 | Result dan Settings | Selesai: Result menang/kalah dengan skor, eliminasi, gelombang selesai dan pencapaian; Settings SFX, volume, tampilan FPS; audio `flame_audio` dengan WAV lokal. |
 | 14–16 | Presentasi ZMeet | Siapkan demo sesuai peran masing-masing. |
 
 ## Struktur kode
@@ -100,7 +100,7 @@ flutter test
 flutter run -d chrome
 ```
 
-Gunakan Flutter dengan Dart yang memenuhi `^3.13.5`, serta versi paket di `pubspec.lock`. Saat serah terima terdapat tujuh tes. Catat kegagalan awal sebelum mengubah kode. Bila Chrome tidak terdeteksi, gunakan `flutter run -d web-server` dan buka alamat yang tercetak. Android memerlukan SDK dan perangkat atau emulator tersendiri. Lanjutkan tes web meskipun toolchain Android belum tersedia.
+Gunakan Flutter dengan Dart yang memenuhi `^3.13.5`, serta versi paket di `pubspec.lock`. Suite saat ini berisi 24 tes (`flutter test`), mencakup navigasi, arsip unit, tata letak sempit, animasi Amba, penempatan pembela, spawner tiga gelombang, musuh, proyektil, audio tiruan termasuk BGM, overlay, pengaturan, serta pause/restart/keluar. Catat kegagalan awal sebelum mengubah kode. Bila Chrome tidak terdeteksi, gunakan `flutter run -d web-server` dan buka alamat yang tercetak. Android memerlukan SDK dan perangkat atau emulator tersendiri. Lanjutkan tes web meskipun toolchain Android belum tersedia.
 
 ## Titik mulai Sesi 11
 
@@ -110,10 +110,10 @@ Pos Merapi adalah arena pertama. Jalankan dari Splash, buka Menu → Mulai → M
 | --- | --- |
 | `lib/screens/game_screen.dart` | Scope energi dan pilihan unit baru per sesi. HUD dan kartu berada di luar kanvas. GameWidget tetap menyediakan slot overlay pause, game over dan result untuk Sultan. |
 | `lib/game/components/arena_grid_component.dart` | Area penempatan 720 × 400 (`x: 0..720`, `y: 0..400`), petak 80 × 80, indeks baris 0–4 dan kolom 0–8. Gunakan `cellCenter(row, col)` untuk pusat jalur dan petak. Benteng piksel Pos Merapi berdiri langsung di sisi kiri di belakang kolom 0 (`x: -176..0`), cakrawala Merapi di atas (`y: -96..0`), dan jalur masuk penyerbu di kanan (`x: 720..784`). Spawn penyerbu di sisi kanan (`x >= widthPx`) dan anggap lolos ke Pos Merapi saat melewati `x <= 0`. Seluruh latar digambar real pixel art ke Picture sekali tanpa gambar tempelan. |
-| `lib/game/ambatron_game.dart` | Memiliki grid, komponen dan peta `cells` dengan kunci (baris, kolom). Saat pembela mati, lepaskan komponen serta entri petaknya. Penempatan menolak koordinat di luar grid, petak terisi, dan energi kurang. |
-| `lib/game/components/defender_component.dart` | Pembela memiliki HP dan hitbox. Si Imut menghasilkan 25 energi tiap 4 detik, Mas Faiz menembak ke kanan tiap 1,4 detik, Mas Fuad memiliki 300 HP. Arena menambah 10 energi tiap 5 detik agar pemain tetap bisa membangun setelah menghabiskan energi awal. Interval ini nilai awal untuk playtest. |
-| `lib/game/components/projectile_component.dart` | Satu proyektil mengurangi 25 HP satu EnemyComponent lalu menghilang. Sultan menangani eliminasi, skor, perilaku musuh saat bertemu penghadang, dan syarat akhir permainan. |
-| `lib/overlays/` | HUD membaca energi, gelombang dari waveProvider dan rata-rata update Flame per dua detik. Sultan menghubungkan tombol jeda setelah Pause tersedia. |
+| `lib/game/ambatron_game.dart` | Memiliki grid, komponen, `cells`, `enemies`, spawner tunggal dan callback status/skor/gelombang/audio. Saat pembela mati, lepaskan komponen serta entri petaknya. Penempatan menolak koordinat di luar grid, petak terisi, energi kurang, dan saat tidak playing. `resetArena()` tersedia; restart UI memakai rute `/game` baru dengan scope provider baru. |
+| `lib/game/components/defender_component.dart` | Pembela memiliki HP, `takeDamage`, hitbox, dan callback kematian sekali. Si Imut menghasilkan 25 energi tiap 4 detik, Mas Faiz menembak ke kanan tiap 1,4 detik, Mas Fuad memiliki 300 HP. Arena menambah 10 energi tiap 5 detik. |
+| `lib/game/components/projectile_component.dart` | Satu proyektil mengurangi 25 HP satu EnemyComponent lewat `takeDamage` lalu menghilang. Eliminasi, skor, serangan musuh ke penghadang, breach kiri, dan syarat menang/kalah ditangani di `AmbatronGame` dan `EnemyComponent`. |
+| `lib/overlays/` | HUD membaca energi, gelombang, sisa musuh, FPS (mengikuti Settings) dan tombol jeda/kembali. Kartu unit dan penempatan diblokir saat jeda/selesai. Pause, Game Over, dan Result menampilkan paling banyak satu overlay. |
 
 ## Kontrak teknis
 
@@ -122,15 +122,15 @@ Di bawah ini, nama berkas Dart relatif terhadap `lib/`. Periksa implementasi seb
 | Berkas atau simbol | Perilaku saat serah terima dan titik sambung |
 | --- | --- |
 | `main.dart` | `ProviderScope → AmbatronApp → MaterialApp`. Rute /, /menu, /levels, /game dan /settings sudah ada. Satu arena dengan tiga gelombang. |
-| `screens/game_screen.dart` | `GameScreen` mengisolasi dua provider pembela. `_BattleState` menyimpan satu `late final game`. Hubungkan callback Riverpod di sini. Hindari membuat game baru setiap HUD berubah. |
-| `game/ambatron_game.dart` | `AmbatronGame` memakai `HasCollisionDetection`, `world`, kamera tetap, callback `selection`, `spend`, `earn`, `hint`, `fps` dan `cells`. `resetArena()` masih kosong. Jika konstruktor berubah, sesuaikan semua pemanggil termasuk tes. |
+| `screens/game_screen.dart` | `GameScreen` mengisolasi provider sesi (energi, unit terpilih, gelombang, status playing awal, skor) dan mempertahankan Settings di scope aplikasi. `_BattleState` menyimpan satu `late final game`, `AudioService`, observer siklus hidup, dan fungsi transisi tunggal untuk status, engine, overlay, serta navigasi restart/keluar. |
+| `game/ambatron_game.dart` | `AmbatronGame` memakai `HasCollisionDetection`, `world`, kamera tetap, callback `selection`, `spend`, `earn`, `status`, `onEnemyDefeated`, `onWaveStarted`, `onWaveCleared`, `onPlayerWon`, `onPlayerLost`, `onDefenderPlaced`, `hint`, `fps`, `cells`, `enemies`, dan `spawner`. |
 | `core/constants.dart`, `core/enums.dart`, `core/unit_profile.dart` | Ambil biaya dari `UnitType.cost`, statistik dari `UnitProfile`, total gelombang dan kunci overlay dari `GameConstants`. Gunakan `EnemyType` dan `GameStatus` yang ada. |
-| `game/components/enemy_component.dart` | Sudah ada dua subkelas, HP, kecepatan, damage, CollisionCallbacks dan satu RectangleHitbox. Ukuran, visual, perpindahan, serangan dan eliminasi perlu diisi. |
-| `game/components/amba_walk_component.dart` | `AmbaWalkComponent` adalah visual anak dengan anchor bottomCenter dan enum `AmbaArmor.standard/redHelmet/greenHeavy`. Gerakkan induknya. |
-| `game/components/wave_spawner_component.dart` | `WaveSpawnerComponent` masih kelas kosong. Buat jadwal di sini dan pasang sekali ke world. |
-| `overlays/battle_hud_overlay.dart`, `overlays/unit_card_bar_overlay.dart` | HUD, tombol kembali, petunjuk dan kartu berada di luar GameWidget. Overlay Flame hanya menutupi kanvas. Saat jeda/selesai, blokir juga input kartu dan penempatan langsung di `place`. |
-| `overlays/pause_overlay.dart`, `game_over_overlay.dart`, `result_overlay.dart` | Ketiganya mengembalikan SizedBox.shrink. Builder sudah terdaftar di GameWidget. Gunakan `pauseOverlayId`, `gameOverOverlayId`, `resultOverlayId`. Tampilkan paling banyak satu overlay ini dalam satu waktu. |
-| `screens/settings_screen.dart`, `game/audio_service.dart` | Rute Settings masih teks sementara. AudioService berisi kerangka metode. Saat serah terima, `assets/audio/` hanya memiliki .gitkeep. |
+| `game/components/enemy_component.dart` | Dua subkelas `AmbaDroidComponent` (tiga armor) dan `PakVinsenComponent` dengan HP, kecepatan, damage, RectangleHitbox, visual 4 frame, serang berkala 1 detik per penghadang, `takeDamage` sekali, breach kiri sekali, dan callback `isPlaying`. |
+| `game/components/amba_walk_component.dart` | `AmbaWalkComponent` adalah visual anak dengan anchor bottomCenter dan enum `AmbaArmor.standard/redHelmet/greenHeavy`. Gerakkan induknya. Pak Vinsen memakai pola sprite serupa dari `pak_vinsen/run.png`. |
+| `game/components/wave_spawner_component.dart` | `WaveSpawnerComponent` memakai jadwal deterministik 3 gelombang (persiapan 8 detik, jarak spawn 5 detik, jeda antargelombang 5 detik), melaporkan jumlah awal gelombang, dan hanya menandai gelombang bersih setelah antrean habis dan tidak ada musuh hidup. Dipasang sekali ke world. |
+| `overlays/battle_hud_overlay.dart`, `overlays/unit_card_bar_overlay.dart` | HUD, tombol kembali, petunjuk dan kartu berada di luar GameWidget. Overlay Flame hanya menutupi kanvas. Kartu dan penempatan langsung di `place` diblokir saat status bukan playing. |
+| `overlays/pause_overlay.dart`, `game_over_overlay.dart`, `result_overlay.dart` | Ketiganya kini UI lengkap dengan tombol Lanjutkan, Mulai ulang, Keluar, Lihat hasil, Menu. Result menampilkan status menang/kalah, skor, eliminasi, gelombang selesai (`completedWaves`) dan pencapaian faktual. Tampilkan paling banyak satu overlay ini dalam satu waktu. |
+| `screens/settings_screen.dart`, `game/audio_service.dart` | Settings memuat sakelar SFX, slider volume SFX, sakelar Musik latar, slider volume musik, sakelar Tampilkan FPS, dan tombol kembali; semua kontrol berfungsi. `AudioService` (provider aplikasi) memuat SFX `place_unit.wav`, `enemy_defeated.wav`, `wave_start.wav`, `victory.wav`, `defeat.wav` serta BGM loop `bgm_menu.wav`, tiga tingkat ketegangan `bgm_battle_wave1.wav`, `bgm_battle_wave2.wav`, `bgm_battle_wave3.wav`, musik kemenangan `bgm_victory.wav`, dan musik kekalahan `bgm_defeat.wav` via `flame_audio`, membaca preferensi terbaru, unlock pada gesture pertama di web, dan menelan kegagalan audio. |
 
 ### Data unit yang harus cocok dengan Arsip
 
