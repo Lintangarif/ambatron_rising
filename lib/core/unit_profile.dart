@@ -1,9 +1,10 @@
+import 'constants.dart';
 import 'enums.dart';
 
 enum UnitProfile {
   siImut(
     100,
-    'Menghasilkan energi untuk menempatkan pembela lain.',
+    'Menghasilkan ${GameConstants.siImutEnergy} energi tiap ${GameConstants.siImutPeriod} detik untuk menempatkan pembela lain.',
     unit: UnitType.siImut,
   ),
   masFuad(
@@ -15,6 +16,7 @@ enum UnitProfile {
     120,
     'Menembakkan proyektil ke arah musuh di jalurnya.',
     unit: UnitType.masFaiz,
+    damage: GameConstants.masFaizDamage,
   ),
   amba(
     100,

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../characters/character_sprite.dart';
 import '../../characters/roster.dart';
+import '../../core/unit_profile.dart';
+import 'menu_art.dart';
 import 'menu_palette.dart';
 import 'outpost_sky.dart';
 
@@ -40,98 +42,170 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: menuBackground,
-      body: LayoutBuilder(
-        builder: (context, box) {
-          final side = math.min(
-            226.0,
-            math.min(box.maxWidth * .37, box.maxHeight * .36),
-          );
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              const CustomPaint(painter: OutpostSky()),
-              Align(
-                alignment: const Alignment(0, .76),
-                child: SizedBox(
-                  width: math.min(750.0, box.maxWidth * .94),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CharacterSprite(roster[2], size: side, animate: true),
-                      CharacterSprite(roster[3], size: side, animate: true),
-                    ],
-                  ),
-                ),
+      backgroundColor: menuNight,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomPaint(painter: OutpostSky()),
+          Image.asset(
+            'assets/images/arena/pos-merapi.webp',
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -.45),
+            excludeFromSemantics: true,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xf20a101b),
+                  Color(0xab0a101b),
+                  Color(0x100a101b),
+                  Color(0x520a101b),
+                  menuNight,
+                ],
+                stops: [0, .29, .51, .75, 1],
               ),
-              SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -.55),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth, h = box.maxHeight;
+                final portrait = h > w;
+                final side = math.min(w * .47, h * .39);
+                final logoWidth = math.min(w * .91, h * .91);
+                final footer = h < 480 ? 8.0 : 22.0;
+                return Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    Positioned(
+                      top: h * (portrait ? .13 : .085),
+                      child: GameLogo(width: logoWidth),
+                    ),
+                    Positioned(
+                      bottom: math.max(footer + 48, h * (portrait ? .25 : .16)),
+                      child: SizedBox(
+                        width: math.min(w, h * 1.22),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _Fighter(profile: UnitProfile.masFaiz, side: side),
+                            _Fighter(profile: UnitProfile.amba, side: side),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: footer,
+                      left: 16,
+                      right: 16,
+                      child: Row(
                         children: [
-                          Text(
-                            'Ambatron Rising',
-                            style: TextStyle(
-                              fontFamily: pixel,
-                              color: menuInk,
-                              fontSize: box.maxWidth < 600 ? 38 : 66,
-                              shadows: const [
-                                Shadow(
-                                  offset: Offset(4, 4),
-                                  color: menuBackground,
-                                ),
-                              ],
+                          if (w >= 600) const SizedBox(width: 112),
+                          Expanded(
+                            child: Center(
+                              child: SizedBox(
+                                width: math.min(w * .48, 350.0),
+                                child: const _Countdown(),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: 1),
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : SplashScreen.duration,
-                            builder: (context, value, _) => SizedBox(
-                              width: 192,
-                              height: 5,
-                              child: LinearProgressIndicator(
-                                value: value,
-                                color: menuAmber,
-                                backgroundColor: menuPanel,
-                                semanticsLabel: 'Membuka menu',
+                          SizedBox(
+                            width: math.min(112, w * .38),
+                            child: TextButton(
+                              onPressed: openMenu,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                foregroundColor: menuAmber,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                shape: const RoundedRectangleBorder(),
+                              ),
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Lewati',
+                                      style: TextStyle(
+                                        fontFamily: pixel,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    SizedBox(width: 6),
+                                    Icon(Icons.fast_forward_sharp, size: 20),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Fighter extends StatelessWidget {
+  const _Fighter({required this.profile, required this.side});
+  final UnitProfile profile;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = roster.firstWhere((e) => e.profile == profile);
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        Container(
+          width: side * .68,
+          height: side * .085,
+          decoration: const BoxDecoration(
+            color: Color(0xb3050912),
+            borderRadius: BorderRadius.all(Radius.elliptical(150, 24)),
+          ),
+        ),
+        CharacterSprite(entry, size: side, animate: true),
+      ],
+    );
+  }
+}
+
+class _Countdown extends StatelessWidget {
+  const _Countdown();
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
+    const steps = 20;
+    return Semantics(
+      label: 'Membuka menu',
+      child: TweenAnimationBuilder<int>(
+        tween: StepTween(begin: 0, end: steps),
+        duration: SplashScreen.duration,
+        builder: (context, filled, _) => Row(
+          spacing: 3,
+          children: [
+            for (var i = 0; i < steps; i++)
+              Expanded(
+                child: ColoredBox(
+                  color: i < filled ? menuAmber : menuBorder,
+                  child: const SizedBox(height: 6),
                 ),
               ),
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.bottomRight,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: TextButton(
-                      onPressed: openMenu,
-                      style: TextButton.styleFrom(
-                        foregroundColor: menuInk,
-                        backgroundColor: menuPanel,
-                        minimumSize: const Size(100, 48),
-                        shape: const RoundedRectangleBorder(),
-                      ),
-                      child: const Text('Lewati'),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+          ],
+        ),
       ),
     );
   }

@@ -38,6 +38,42 @@ void main() {
     expect(state.read(energyProvider), 0);
   });
 
+  test('Removal mode deletes a defender and refunds its energy once', () {
+    final state = ProviderContainer();
+    addTearDown(state.dispose);
+    final energy = state.read(energyProvider.notifier);
+    UnitType? unit = UnitType.siImut;
+    var removeMode = false;
+    var removedCallbacks = 0;
+    final game = AmbatronGame(
+      selection: () => unit,
+      spend: energy.spendEnergy,
+      earn: energy.addEnergy,
+      removalMode: () => removeMode,
+      onDefenderRemoved: () => removedCallbacks++,
+    );
+
+    game.place(0, 0);
+    final defender = game.cells[(0, 0)]!;
+    expect(state.read(energyProvider), 50);
+
+    removeMode = true;
+    unit = null;
+    game.place(0, 0);
+    expect(game.cells.containsKey((0, 0)), isFalse);
+    expect(defender.isAlive, isFalse);
+    expect(state.read(energyProvider), 100);
+    expect(removedCallbacks, 1);
+    expect(game.hint.value, contains('dihapus'));
+
+    // Tapping an empty cell keeps the mode active and changes nothing.
+    game.place(0, 0);
+    expect(state.read(energyProvider), 100);
+    expect(removedCallbacks, 1);
+    expect(game.hint.value, 'Tidak ada unit di petak ini.');
+    expect(game.removeUnit(4, 8), isFalse);
+  });
+
   test(
     'Arena grid keeps 5x9 coordinates intact with Pos Merapi on the left',
     () {
